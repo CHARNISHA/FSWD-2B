@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Classifieds - Buy & Sell Used Products</title>
+<style>
+  /* Pastel color palette */
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f7f3f9; /* pastel lavender */
+    margin: 0; padding: 0;
+    color: #5a4a72;
+    max-width: 900px;
+    margin: 30px auto;
+    padding: 0 20px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  header h1 {
+    font-weight: 700;
+    color: #a8dadc; /* pastel cyan */
+    font-size: 2.8rem;
+  }
+  header p {
+    color: #6d6875; /* muted pastel */
+    font-size: 1.1rem;
+    margin-top: -10px;
+  }
+
+  form {
+    background: #ffe5d9; /* pastel peach */
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(168, 218, 220, 0.4);
+    margin-bottom: 30px;
+  }
+
+  form label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #457b9d; /* pastel blue */
+  }
+  form input[type=text], form textarea, form input[type=number] {
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1.5px solid #f1faee; /* very light pastel */
+    font-size: 14px;
+    resize: vertical;
+  }
+  form textarea {
+    height: 80px;
+  }
+  form button {
+    background: #a8dadc; /* pastel cyan */
+    border: none;
+    padding: 10px 20px;
+    font-weight: 700;
+    color: #1d3557; /* dark pastel blue */
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  form button:hover {
+    background: #457b9d;
+    color: #f1faee;
+  }
+
+  #searchBar {
+    margin-bottom: 20px;
+  }
+  #searchBar input[type=text] {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+    border-radius: 12px;
+    border: 2px solid #a8dadc;
+  }
+
+  .ads-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .ad-card {
+    background: #f1faee; /* pastel mint */
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(101, 136, 134, 0.25);
+    padding: 18px 22px;
+    border: 1px solid #a8dadc;
+  }
+  .ad-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1d3557;
+    margin-bottom: 8px;
+  }
+  .ad-desc {
+    font-size: 1rem;
+    color: #457b9d;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+  }
+  .ad-price {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #e76f51; /* pastel coral */
+  }
+  .no-ads {
+    color: #a8dadc;
+    font-style: italic;
+    text-align: center;
+    margin-top: 30px;
+    font-size: 1.1rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Pastel Classifieds</h1>
+  <p>Buy and sell used products with ease</p>
+</header>
+
+<section>
+  <form id="adForm">
+    <label for="title">Product Title</label>
+    <input type="text" id="title" required placeholder="Enter product name" />
+
+    <label for="description">Description</label>
+    <textarea id="description" required placeholder="Describe your product"></textarea>
+
+    <label for="price">Price (USD)</label>
+    <input type="number" id="price" min="0" step="0.01" required placeholder="Enter price" />
+
+    <button type="submit">Post Ad</button>
+  </form>
+</section>
+
+<section>
+  <div id="searchBar">
+    <input type="text" id="searchInput" placeholder="Search products..." oninput="filterAds()" />
+  </div>
+
+  <div class="ads-list" id="adsList">
+    <p class="no-ads">No ads posted yet.</p>
+  </div>
+</section>
+
+<script>
+  const adForm = document.getElementById('adForm');
+  const adsList = document.getElementById('adsList');
+  const searchInput = document.getElementById('searchInput');
+
+  let ads = [];
+
+  // Create a new ad
+  adForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const title = document.getElementById('title').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const price = parseFloat(document.getElementById('price').value);
+
+    if (!title || !description || isNaN(price) || price < 0) {
+      alert('Please fill out all fields with valid values.');
+      return;
+    }
+
+    ads.unshift({ title, description, price });
+    adForm.reset();
+    renderAds(ads);
+  });
+
+  // Render ads to page
+  function renderAds(list) {
+    adsList.innerHTML = '';
+    if (list.length === 0) {
+      adsList.innerHTML = '<p class="no-ads">No ads found.</p>';
+      return;
+    }
+    for (const ad of list) {
+      const card = document.createElement('div');
+      card.className = 'ad-card';
+      card.innerHTML = `
+        <div class="ad-title">${escapeHtml(ad.title)}</div>
+        <div class="ad-desc">${escapeHtml(ad.description)}</div>
+        <div class="ad-price">$${ad.price.toFixed(2)}</div>
+      `;
+      adsList.appendChild(card);
+    }
+  }
+
+  // Filter ads based on search input
+  function filterAds() {
+    const query = searchInput.value.toLowerCase();
+    const filtered = ads.filter(ad =>
+      ad.title.toLowerCase().includes(query) ||
+      ad.description.toLowerCase().includes(query)
+    );
+    renderAds(filtered);
+  }
+
+  // Escape HTML to prevent injection
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Initial render (no ads)
+  renderAds(ads);
+</script>
+
+</body>
+</html>
